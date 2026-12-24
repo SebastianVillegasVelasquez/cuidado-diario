@@ -72,22 +72,22 @@ class ScreensTest {
     }
 
     @Test
-    fun takenRow_isOneSentenceWithItsAction() {
+    fun takenRow_isOneSentence() {
         showToday(dose("13:00", DoseStatus.RINGING).take(at("13:05")))
 
         composeRule.onNode(hasText("Vitamina D", substring = true) and hasText("Tomada a la", substring = true))
-            .assertHasClickAction()
+            .assertIsDisplayed()
     }
 
     @Test
     fun undo_asksBefore() {
         showToday(dose("13:00", DoseStatus.RINGING).take(at("13:05")))
 
-        composeRule.onNodeWithText("Tomada a la", substring = true).performClick()
+        composeRule.onNodeWithContentDescription("Corregir Vitamina D").performClick()
         composeRule.onNodeWithText("No, ya la tomé").performClick()
         assertThat(answers).isEmpty()
 
-        composeRule.onNodeWithText("Tomada a la", substring = true).performClick()
+        composeRule.onNodeWithContentDescription("Corregir Vitamina D").performClick()
         composeRule.onNodeWithText("Sí, no la he tomado").performClick()
         assertThat(answers).containsExactly("undo 1")
     }

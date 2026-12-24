@@ -4,7 +4,6 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -145,19 +144,14 @@ private fun lookOf(status: DoseStatus) = when (status) {
 private fun DoseRow(dose: Dose, now: ZonedDateTime, onTake: () -> Unit, onAskUndo: () -> Unit) {
     val look = lookOf(dose.status)
     val shape = RoundedCornerShape(CareDimens.RadioCampo)
-    val undoLabel = stringResource(R.string.undo_action)
-    // In both cases TalkBack reads the row as one sentence.
-    val rowModifier = if (dose.status == DoseStatus.TAKEN) {
-        Modifier.clickable(onClickLabel = undoLabel, onClick = onAskUndo)
-    } else {
-        Modifier.semantics(mergeDescendants = true) {}
-    }
     Surface(shape = shape, color = look.background, border = BorderStroke(2.dp, look.outline)) {
         Column {
             Row(
-                modifier = rowModifier
+                modifier = Modifier
                     .fillMaxWidth()
-                    .padding(CareDimens.Espacio2),
+                    .padding(CareDimens.Espacio2)
+                    // TalkBack reads the row as one sentence.
+                    .semantics(mergeDescendants = true) {},
                 horizontalArrangement = Arrangement.spacedBy(CareDimens.Espacio2),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -168,17 +162,29 @@ private fun DoseRow(dose: Dose, now: ZonedDateTime, onTake: () -> Unit, onAskUnd
                     StatusText(dose, now)
                 }
             }
+            val buttonModifier = Modifier.padding(
+                start = CareDimens.Espacio2,
+                end = CareDimens.Espacio2,
+                bottom = CareDimens.Espacio2,
+            )
+            if (dose.status == DoseStatus.TAKEN) {
+                CareButton(
+                    text = stringResource(R.string.undo_action),
+                    kind = ButtonKind.SECONDARY,
+                    onClick = onAskUndo,
+                    modifier = buttonModifier,
+                    minHeight = CareDimens.AltoControl,
+                    style = CareType.Fila,
+                    spokenText = stringResource(R.string.undo_named, dose.medicationName),
+                )
+            }
             // A ringing dose is answered on the alarm, which is the only place that can silence it.
             if (dose.status != DoseStatus.RINGING && dose.canTake(now)) {
                 CareButton(
                     text = stringResource(R.string.alarm_taken),
                     kind = ButtonKind.TAKEN,
                     onClick = onTake,
-                    modifier = Modifier.padding(
-                        start = CareDimens.Espacio2,
-                        end = CareDimens.Espacio2,
-                        bottom = CareDimens.Espacio2,
-                    ),
+                    modifier = buttonModifier,
                     icon = R.drawable.ic_check,
                     spokenText = stringResource(R.string.taken_named, dose.medicationName),
                 )

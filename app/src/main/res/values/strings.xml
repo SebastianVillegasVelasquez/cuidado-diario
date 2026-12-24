@@ -31,6 +31,7 @@
     <string name="status_unconfirmed">Sin confirmar</string>
     <string name="taken_named">Ya la tomé, %1$s</string>
     <string name="undo_action">Corregir</string>
+    <string name="undo_named">Corregir %1$s</string>
     <string name="undo_title">¿La marcó por error?</string>
     <string name="undo_text">%1$s dejará de aparecer como tomada.</string>
     <string name="undo_confirm">Sí, no la he tomado</string>
