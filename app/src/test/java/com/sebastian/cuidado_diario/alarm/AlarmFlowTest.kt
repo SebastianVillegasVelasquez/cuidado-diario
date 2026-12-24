@@ -84,6 +84,23 @@ class AlarmFlowTest {
     }
 
     @Test
+    fun testAlarm_neverReplacesADoseThatIsRinging() {
+        mockkConstructor(AlarmSound::class)
+        every { anyConstructed<AlarmSound>().start() } just Runs
+        val dose = RingingAlarm(doseId = 1, medicationName = "Vitamina D", canSnooze = true)
+        val service = Robolectric.buildService(
+            AlarmService::class.java,
+            AlarmService.ringIntent(context, dose, TRIGGER_AT),
+        ).create().startCommand(0, 1)
+
+        AlarmReceiver().onReceive(context, Intent().putExtra(AlarmScheduler.EXTRA_IS_TEST, true))
+        // Before the assertion: a ringing alarm left behind would block the other tests.
+        service.destroy()
+
+        assertThat(shadowOf(context).nextStartedService).isNull()
+    }
+
+    @Test
     fun unansweredAlarm_ringsForThreeMinutesAndStops() {
         // Robolectric spins forever on a looping MediaPlayer.
         mockkConstructor(AlarmSound::class)
