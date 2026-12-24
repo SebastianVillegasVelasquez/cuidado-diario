@@ -16,7 +16,7 @@ resume lo que hace falta para programarlo.
 | Pantalla | Contenido | Acciones |
 | --- | --- | --- |
 | Alarma | Hora, «Es hora de la pastilla» y el nombre | Ya la tomé, Posponer 10 minutos |
-| Hoy (principal) | Tomas del día en orden de hora, con su estado | Ya la tomé, Mis pastillas |
+| Hoy (principal) | Tomas del día en orden de hora, con su estado | Ya la tomé, Corregir (en las tomadas), Mis pastillas |
 | Mis pastillas | Lista de nombre y hora | Agregar, cambiar, quitar, probar alarma, minutos para posponer |
 | Agregar pastilla | Nombre, y hora con botones de más y menos | Guardar |
 

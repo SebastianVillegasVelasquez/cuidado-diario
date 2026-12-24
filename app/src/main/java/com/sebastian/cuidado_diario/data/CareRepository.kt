@@ -13,12 +13,18 @@ import com.sebastian.cuidado_diario.domain.startAfterChange
 import com.sebastian.cuidado_diario.domain.take
 import com.sebastian.cuidado_diario.domain.unconfirmed
 import com.sebastian.cuidado_diario.domain.undo
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZonedDateTime
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+/** Everything the screens need, including removed medications. */
+data class CareData(val medications: List<Medication>, val doses: List<Dose>)
 
 /**
  * The only way to change medications and doses. Every change saves first and then schedules the next alarm, so
@@ -28,10 +34,14 @@ import kotlinx.coroutines.sync.withLock
 class CareRepository(
     private val database: CareDatabase,
     private val clock: () -> ZonedDateTime,
+    private val snoozeDelay: () -> Duration,
     private val scheduleNext: (Instant?) -> Unit,
 ) {
     private val dao = database.careDao()
     private val mutex = Mutex()
+
+    fun observe(): Flow<CareData> =
+        combine(dao.observeMedications(), dao.observeDosesSince(startOfPlanning(clock())), ::CareData)
 
     suspend fun addMedication(name: String, time: LocalTime) = change { now ->
         val medication = Medication(name = validName(name), time = time, effectiveFrom = now.toLocalDateTime())
@@ -65,11 +75,11 @@ class CareRepository(
 
     // The answers to a ringing dose return the next one that must ring, if any.
 
-    suspend fun takeRinging(doseId: Long): Dose? = answer(doseId, Dose::take)
+    suspend fun takeRinging(doseId: Long): Dose? = answer(doseId) { take(it) }
 
-    suspend fun snoozeRinging(doseId: Long): Dose? = answer(doseId, Dose::snooze)
+    suspend fun snoozeRinging(doseId: Long): Dose? = answer(doseId) { snooze(it, snoozeDelay()) }
 
-    suspend fun ringingUnanswered(doseId: Long): Dose? = answer(doseId, Dose::noAnswer)
+    suspend fun ringingUnanswered(doseId: Long): Dose? = answer(doseId) { noAnswer(it, snoozeDelay()) }
 
     /** Marks a dose from the history. A dose that has not rung may not be saved yet, so it is not looked up by id. */
     suspend fun take(dose: Dose) = change { now ->
@@ -109,7 +119,7 @@ class CareRepository(
     }
 
     private suspend fun plan(now: ZonedDateTime, firedFor: Instant?) =
-        planAlarms(dao.medications(), recentDoses(now), now, firedFor)
+        planAlarms(dao.medications(), recentDoses(now), now, firedFor, snoozeDelay())
 
     private suspend fun save(plan: AlarmPlan): AlarmPlan {
         dao.saveMedications(plan.changedMedications)

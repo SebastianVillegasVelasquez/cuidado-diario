@@ -23,15 +23,13 @@ class AlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private lateinit var sound: AlarmSound
     private lateinit var voice: AlarmVoice
-    private lateinit var testLog: AlarmTestLog
 
     override fun onCreate() {
         super.onCreate()
         sound = AlarmSound(this)
-        testLog = AlarmTestLog(this)
         voice = AlarmVoice(this) { speaking ->
             sound.ducked = speaking
-            if (speaking) testLog.recordVoice()
+            if (speaking) Log.i(TIMING_TAG, "Voice started")
         }
     }
 
@@ -72,16 +70,15 @@ class AlarmService : Service() {
 
         silence()
         AlarmWakeLock.acquire(this)
-        testLog.start(scheduledAt)
         sound.start()
-        testLog.recordSound()
+        Log.i(TIMING_TAG, "Sound ${System.currentTimeMillis() - scheduledAt} ms after the scheduled time")
         voice.start(spokenPhrase(LocalTime.now(), alarm.medicationName))
         handler.postDelayed({ answer(alarm, ACTION_NO_ANSWER) }, CareRules.UNANSWERED_TIMEOUT.toMillis())
     }
 
     private fun answer(alarm: RingingAlarm, action: String?) {
         if (alarm.doseId == null) {
-            if (action == ACTION_SNOOZE) AlarmScheduler(this).scheduleTest(Instant.now().plus(CareRules.SNOOZE_DELAY))
+            if (action == ACTION_SNOOZE) AlarmScheduler(this).scheduleTest(Instant.now().plus(app.settings.snoozeDelay))
             if (action == ACTION_NO_ANSWER) Log.w(TAG, "Nobody answered the test alarm")
             stopSelf()
             return
@@ -110,6 +107,9 @@ class AlarmService : Service() {
         const val ACTION_SNOOZE = "com.sebastian.cuidado_diario.SNOOZE"
         private const val ACTION_NO_ANSWER = "com.sebastian.cuidado_diario.NO_ANSWER"
         private const val ACTION_RING = "com.sebastian.cuidado_diario.RING"
+
+        /** Filter the log by this tag to measure RNF-01 and RNF-02. */
+        const val TIMING_TAG = "AlarmTiming"
         private const val TAG = "AlarmService"
 
         private val mutableCurrent = MutableStateFlow<RingingAlarm?>(null)

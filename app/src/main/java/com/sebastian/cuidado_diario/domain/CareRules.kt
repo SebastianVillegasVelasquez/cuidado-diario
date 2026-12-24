@@ -14,7 +14,8 @@ object CareRules {
     val EARLY_CONFIRMATION: Duration = Duration.ofMinutes(60)
 
     /** RF-11. */
-    val SNOOZE_DELAY: Duration = Duration.ofMinutes(10)
+    val SNOOZE_OPTIONS: List<Duration> = listOf(Duration.ofMinutes(10), Duration.ofMinutes(15))
+    val DEFAULT_SNOOZE: Duration = SNOOZE_OPTIONS.first()
 
     /** D-6. A dose this late still rings, for example after a restart. Later than this it is unconfirmed. */
     val LATE_ALARM_GRACE: Duration = Duration.ofMinutes(15)

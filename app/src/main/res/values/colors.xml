@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shown before Compose draws. The rest of the palette is in ui/theme/CareColors.kt. -->
+    <color name="fondo">#EEF3EF</color>
+</resources>

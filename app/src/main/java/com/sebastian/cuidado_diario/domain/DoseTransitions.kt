@@ -1,5 +1,6 @@
 package com.sebastian.cuidado_diario.domain
 
+import java.time.Duration
 import java.time.ZonedDateTime
 
 // Every transition returns the dose unchanged when it does not apply, so answering twice is harmless.
@@ -20,19 +21,22 @@ fun Dose.ring(now: ZonedDateTime): Dose = when (status) {
     else -> this
 }
 
-fun Dose.snooze(now: ZonedDateTime): Dose = if (status == DoseStatus.RINGING && canSnooze) {
-    copy(
-        status = DoseStatus.SNOOZED,
-        snoozeCount = snoozeCount + 1,
-        ringAt = now.toInstant().plus(CareRules.SNOOZE_DELAY),
-    )
-} else {
-    this
-}
+fun Dose.snooze(now: ZonedDateTime, delay: Duration = CareRules.DEFAULT_SNOOZE): Dose =
+    if (status == DoseStatus.RINGING &&
+        canSnooze
+    ) {
+        copy(
+            status = DoseStatus.SNOOZED,
+            snoozeCount = snoozeCount + 1,
+            ringAt = now.toInstant().plus(delay),
+        )
+    } else {
+        this
+    }
 
-fun Dose.noAnswer(now: ZonedDateTime): Dose = when {
+fun Dose.noAnswer(now: ZonedDateTime, delay: Duration = CareRules.DEFAULT_SNOOZE): Dose = when {
     status != DoseStatus.RINGING -> this
-    canSnooze -> snooze(now)
+    canSnooze -> snooze(now, delay)
     else -> unconfirmed()
 }
 

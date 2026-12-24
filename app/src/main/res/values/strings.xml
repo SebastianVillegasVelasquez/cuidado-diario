@@ -1,27 +1,84 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Cuidado Diario</string>
 
+    <!-- Alarm -->
     <string name="alarm_channel_name">Alarmas de pastillas</string>
     <string name="alarm_heading">Es hora de la pastilla</string>
-    <string name="alarm_test_medication">Vitamina D</string>
+    <string name="alarm_test_medication">Prueba de alarma</string>
     <string name="alarm_taken">Ya la tomé</string>
     <!-- Always 10 or 15 minutes, so the singular never appears. -->
-    <string name="alarm_snooze" tools:ignore="PluralsCandidate">Posponer %1$d minutos</string>
+    <string name="alarm_snooze" tools:ignore="PluralsCandidate">Posponer %1$d\u00A0minutos</string>
+    <string name="alarm_last_warning">Este es el último aviso.</string>
 
-    <string name="test_title">Prueba de la alarma</string>
-    <string name="test_in_one_minute">Probar alarma en 1 minuto</string>
-    <string name="test_overnight">Probar alarma en 8 horas</string>
-    <string name="test_scheduled">Alarma programada: %1$s</string>
-    <string name="test_not_scheduled">No se pudo programar: falta el permiso de alarmas.</string>
-    <string name="test_last_result">Última prueba</string>
-    <string name="test_result_scheduled">Programada: %1$s</string>
-    <string name="test_result_sound">Sonido: %1$s</string>
-    <string name="test_result_screen">Pantalla: %1$s</string>
-    <string name="test_result_voice">Voz: %1$s</string>
-    <string name="test_result_delay">%1$.1f s después</string>
-    <string name="test_result_missing">no ocurrió</string>
+    <!-- Today -->
+    <string name="today_title">Hoy, %1$s</string>
+    <string name="today_empty">No hay pastillas para hoy</string>
+    <string name="today_done">Ya confirmó todas las de hoy</string>
+    <plurals name="today_missing">
+        <item quantity="one">Le falta %1$d pastilla</item>
+        <item quantity="other">Le faltan %1$d pastillas</item>
+    </plurals>
+    <!-- Not "missing": the app does not know what happened with them. -->
+    <plurals name="today_unconfirmed">
+        <item quantity="one">Hay %1$d sin confirmar</item>
+        <item quantity="other">Hay %1$d sin confirmar</item>
+    </plurals>
+    <string name="dose_name_time">%1$s, %2$s</string>
+    <string name="status_pending">Pendiente</string>
+    <string name="status_ringing">Sonando</string>
+    <string name="status_snoozed">Pospuesta hasta %1$s</string>
+    <string name="status_taken">Tomada a %1$s</string>
+    <string name="status_unconfirmed">Sin confirmar</string>
+    <string name="taken_named">Ya la tomé, %1$s</string>
+    <string name="undo_action">Corregir</string>
+    <string name="undo_named">Corregir %1$s</string>
+    <string name="undo_title">¿La marcó por error?</string>
+    <string name="undo_text">%1$s dejará de aparecer como tomada.</string>
+    <string name="undo_confirm">Sí, no la he tomado</string>
+    <string name="undo_dismiss">No, ya la tomé</string>
 
-    <string name="permission_notifications">Falta permitir las notificaciones. Toque para activarlas.</string>
-    <string name="permission_exact_alarm">Falta permitir las alarmas. Toque para activarlas.</string>
-    <string name="permission_full_screen">Falta permitir la pantalla completa. Toque para activarla.</string>
+    <!-- What stops the alarm -->
+    <string name="blocker_title">La alarma puede fallar</string>
+    <string name="blocker_exact_alarm">Falta permitir que la app programe alarmas.</string>
+    <string name="blocker_notifications">Falta permitir los avisos de la app.</string>
+    <string name="blocker_full_screen">Falta permitir que la alarma ocupe toda la pantalla.</string>
+    <string name="blocker_total_silence">El celular está en silencio total y la alarma no se oirá.</string>
+    <string name="blocker_fix">Arreglar</string>
+
+    <!-- Medications -->
+    <string name="medications_title">Mis pastillas</string>
+    <string name="medications_empty">Todavía no hay pastillas.</string>
+    <string name="change">Cambiar</string>
+    <string name="change_named">Cambiar %1$s</string>
+    <string name="remove">Quitar</string>
+    <string name="remove_named">Quitar %1$s</string>
+    <string name="remove_title">¿Quitar %1$s?</string>
+    <string name="remove_text">Su alarma no volverá a sonar.</string>
+    <string name="remove_confirm">Sí, quitarla</string>
+    <string name="remove_dismiss">No, dejarla</string>
+    <string name="snooze_setting">Al posponer, volver a sonar en</string>
+    <string name="minutes" tools:ignore="PluralsCandidate">%1$d minutos</string>
+    <string name="test_alarm">Probar alarma</string>
+    <string name="test_alarm_started">La alarma sonará en 10\u00A0segundos. Puede bloquear el celular para probarla.</string>
+    <string name="test_alarm_failed">No se pudo probar. Vuelva a Hoy y toque Arreglar.</string>
+    <string name="back_to_today">Volver a Hoy</string>
+
+    <!-- Add or change a medication -->
+    <string name="add_title">Agregar pastilla</string>
+    <string name="change_title">Cambiar pastilla</string>
+    <string name="name_label">Nombre</string>
+    <string name="name_required">Escriba el nombre de la pastilla</string>
+    <string name="time_label">Hora</string>
+    <string name="hour_unit">Hora</string>
+    <string name="hour_less">Menos hora</string>
+    <string name="hour_more">Más hora</string>
+    <string name="minute_unit">Minutos</string>
+    <string name="minute_less">Menos minutos</string>
+    <string name="minute_more">Más minutos</string>
+    <string name="morning">Mañana</string>
+    <string name="afternoon">Tarde</string>
+    <string name="rings_every_day">Sonará todos los días a %1$s</string>
+    <string name="rings_from_tomorrow">Sonará todos los días a %1$s, desde mañana</string>
+    <string name="save">Guardar</string>
+    <string name="back_without_saving">Volver sin guardar</string>
 </resources>
