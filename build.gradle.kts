@@ -37,3 +37,11 @@ spotless {
         endWithNewline()
     }
 }
+
+tasks.register<Copy>("installGitHooks") {
+    group = "git hooks"
+    description = "Installs the repository Git hooks into .git/hooks."
+    from(layout.projectDirectory.dir(".githooks"))
+    into(layout.projectDirectory.dir(".git/hooks"))
+    filePermissions { unix("rwxr-xr-x") }
+}

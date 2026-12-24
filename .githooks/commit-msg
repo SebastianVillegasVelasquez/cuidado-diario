@@ -1,0 +1,14 @@
+#!/bin/sh
+# Enforces Conventional Commits: https://www.conventionalcommits.org
+
+subject=$(head -n 1 "$1")
+pattern='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([a-z0-9._-]+\))?!?: .+'
+
+case "$subject" in
+    Merge\ * | Revert\ * | fixup!\ * | squash!\ *) exit 0 ;;
+esac
+
+if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+    echo "commit-msg: '$subject' is not a Conventional Commit, e.g. 'feat(tasks): add daily reminder'." >&2
+    exit 1
+fi
