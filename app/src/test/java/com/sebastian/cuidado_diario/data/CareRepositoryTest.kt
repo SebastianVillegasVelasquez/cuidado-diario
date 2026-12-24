@@ -77,6 +77,18 @@ class CareRepositoryTest {
     }
 
     @Test
+    fun threeMedications_ringIndependently() = runBlocking {
+        listOf(18, 14, 16).forEach { repository.addMedication("Calcio", LocalTime.of(it, 0)) }
+
+        listOf("14:00", "16:00", "18:00").forEach { hour ->
+            assertThat(nextAlarm).isEqualTo(at(hour).toInstant())
+            repository.takeRinging(fire(at(hour))!!.id)
+        }
+
+        assertThat(nextAlarm).isEqualTo(at("14:00", day = 11).toInstant())
+    }
+
+    @Test
     fun snoozeDelay_comesFromTheSettings() = runBlocking {
         snoozeDelay = Duration.ofMinutes(15)
         repository.addMedication("Vitamina D", LocalTime.of(14, 0))
