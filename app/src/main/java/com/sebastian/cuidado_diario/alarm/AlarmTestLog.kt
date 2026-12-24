@@ -6,7 +6,8 @@ import androidx.core.content.edit
 
 /** Timings of the last test alarm, to measure RNF-01 and RNF-02. Temporary: only for the alarm proof. */
 class AlarmTestLog(context: Context) {
-    private val preferences = context.getSharedPreferences("alarm_test", Context.MODE_PRIVATE)
+    private val preferences = context.createDeviceProtectedStorageContext()
+        .getSharedPreferences("alarm_test", Context.MODE_PRIVATE)
 
     val scheduledAt: Long? get() = read(SCHEDULED)
     val soundAt: Long? get() = read(SOUND)

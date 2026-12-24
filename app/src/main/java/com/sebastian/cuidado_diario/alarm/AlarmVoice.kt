@@ -20,7 +20,7 @@ import java.io.IOException
  */
 class AlarmVoice(private val context: Context, private val onSpeakingChange: (Boolean) -> Unit) {
     private val handler = Handler(Looper.getMainLooper())
-    private val file = File(context.cacheDir, "alarm_voice.wav")
+    private val file = File(context.createDeviceProtectedStorageContext().cacheDir, "alarm_voice.wav")
     private var tts: TextToSpeech? = null
     private var player: MediaPlayer? = null
 

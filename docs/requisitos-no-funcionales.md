@@ -38,11 +38,16 @@ El proyecto usa `minSdk 26` y `targetSdk 37`.
 
 | Tabla | Campos |
 | --- | --- |
-| `medication` | `id`, `name`, `time`, `active` |
-| `dose` | `id`, `medication_id`, `medication_name`, `scheduled_at`, `status`, `answered_at`, `snooze_count` |
+| `medication` | `id`, `name`, `time`, `effective_from`, `active` |
+| `dose` | `id`, `medication_id`, `medication_name`, `scheduled_at`, `status`, `answered_at`, `snooze_count`, `ring_at` |
 
 `dose` copia el nombre para que cambiar o quitar una pastilla no altere lo ya registrado. Un índice único
 sobre `medication_id` y `scheduled_at` impide duplicar una toma.
+
+- `scheduled_at` es una hora local: al cambiar de zona horaria la toma no se mueve ni se repite.
+- `effective_from` indica desde cuándo rige la hora. Sin él no se distingue una pastilla recién agregada de una
+  toma que no sonó.
+- `ring_at` guarda cuándo vuelve a sonar una toma pospuesta, para recuperarla después de un reinicio.
 
 ## Riesgos
 
@@ -50,7 +55,7 @@ sobre `medication_id` y `scheduled_at` impide duplicar una toma.
 | --- | --- | --- |
 | La alarma suena mientras se usa el celular | Android muestra una notificación emergente en lugar de la pantalla completa | Se acepta el aviso emergente, con los dos botones. `SYSTEM_ALERT_WINDOW` se descarta por ahora: se activa a mano, es un permiso sensible y puede tapar una llamada. Se reconsidera si alguno de los dos no ve o no entiende el aviso |
 | Celular Xiaomi | Puede cerrar la app o bloquear la pantalla de alarma | Activar inicio automático, batería sin restricciones, mostrar en pantalla de bloqueo y ventanas emergentes en segundo plano. RF-21 lo avisa hasta donde Android permite consultarlo |
-| Celular apagado | No suena nada | Al encender, la toma pasada aparece «Sin confirmar» |
+| Celular apagado | No suena nada | Al encender, la toma suena si pasaron 15 minutos o menos (D-6). Si no, aparece «Sin confirmar» |
 | Toque accidental en «Ya la tomé» | Queda registrada una toma que no ocurrió | Botones separados, un segundo sin respuesta táctil al abrir y opción de deshacer (RF-18) |
 | Confirmar sin haberla tomado | La historia es incorrecta | El texto es una afirmación en primera persona. No tiene solución técnica en el MVP |
 

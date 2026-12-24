@@ -7,10 +7,16 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.util.Log
-import com.sebastian.cuidado_diario.R
+import com.sebastian.cuidado_diario.app
+import com.sebastian.cuidado_diario.domain.CareRules
+import com.sebastian.cuidado_diario.domain.Dose
+import com.sebastian.cuidado_diario.domain.spokenPhrase
+import java.time.Instant
+import java.time.LocalTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /** Rings until the person answers. It owns the sound so the alarm is heard even if its screen cannot open. */
 class AlarmService : Service() {
@@ -32,63 +38,89 @@ class AlarmService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action) {
-            ACTION_RING -> ring(intent.getLongExtra(AlarmScheduler.EXTRA_SCHEDULED_AT, 0))
+        val alarm = intent?.let(RingingAlarm::readFrom)
+        when {
+            alarm == null -> stopSelf()
 
-            ACTION_SNOOZE -> {
-                AlarmScheduler(this).schedule(
-                    System.currentTimeMillis() + AlarmRules.SNOOZE_DELAY.inWholeMilliseconds,
-                )
-                stopSelf()
+            intent.action == ACTION_RING -> {
+                // Real doses go before a test.
+                val current = mutableCurrent.value
+                val next = if (alarm.doseId == null && current != null) current else alarm
+                ring(next, intent.getLongExtra(AlarmScheduler.EXTRA_SCHEDULED_AT, 0))
             }
 
-            else -> stopSelf()
+            mutableCurrent.value == null -> stopSelf()
+
+            // A second tap on the previous dose must not answer the one that rings now.
+            alarm.doseId == mutableCurrent.value?.doseId -> answer(alarm, intent.action)
         }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
-        handler.removeCallbacksAndMessages(null)
-        voice.stop()
-        sound.stop()
+        silence()
         AlarmWakeLock.release()
-        mutableRinging.value = false
+        mutableCurrent.value = null
         super.onDestroy()
     }
 
-    private fun ring(scheduledAt: Long) {
-        val alreadyRinging = mutableRinging.value
-        mutableRinging.value = true
-        startForeground(AlarmNotification.ID, AlarmNotification.build(this))
-        if (alreadyRinging) return
+    private fun ring(alarm: RingingAlarm, scheduledAt: Long) {
+        val isNew = alarm != mutableCurrent.value
+        mutableCurrent.value = alarm
+        startForeground(AlarmNotification.ID, AlarmNotification.build(this, alarm))
+        if (!isNew) return
 
+        silence()
+        AlarmWakeLock.acquire(this)
         testLog.start(scheduledAt)
         sound.start()
         testLog.recordSound()
-        voice.start(getString(R.string.alarm_voice_phrase, getString(R.string.alarm_test_medication)))
-        handler.postDelayed(
-            {
-                Log.w(TAG, "Nobody answered the alarm")
-                stopSelf()
-            },
-            AlarmRules.UNANSWERED_TIMEOUT.inWholeMilliseconds,
-        )
+        voice.start(spokenPhrase(LocalTime.now(), alarm.medicationName))
+        handler.postDelayed({ answer(alarm, ACTION_NO_ANSWER) }, CareRules.UNANSWERED_TIMEOUT.toMillis())
+    }
+
+    private fun answer(alarm: RingingAlarm, action: String?) {
+        if (alarm.doseId == null) {
+            if (action == ACTION_SNOOZE) AlarmScheduler(this).scheduleTest(Instant.now().plus(CareRules.SNOOZE_DELAY))
+            if (action == ACTION_NO_ANSWER) Log.w(TAG, "Nobody answered the test alarm")
+            stopSelf()
+            return
+        }
+        app.scope.launch {
+            val next = record(alarm.doseId, action)
+            if (next == null) stopSelf() else ring(RingingAlarm.of(next), System.currentTimeMillis())
+        }
+    }
+
+    /** Saves the answer and returns the next dose that must ring. */
+    private suspend fun record(doseId: Long, action: String?): Dose? = when (action) {
+        ACTION_TAKEN -> app.repository.takeRinging(doseId)
+        ACTION_SNOOZE -> app.repository.snoozeRinging(doseId)
+        else -> app.repository.ringingUnanswered(doseId)
+    }
+
+    private fun silence() {
+        handler.removeCallbacksAndMessages(null)
+        voice.stop()
+        sound.stop()
     }
 
     companion object {
         const val ACTION_TAKEN = "com.sebastian.cuidado_diario.TAKEN"
         const val ACTION_SNOOZE = "com.sebastian.cuidado_diario.SNOOZE"
+        private const val ACTION_NO_ANSWER = "com.sebastian.cuidado_diario.NO_ANSWER"
         private const val ACTION_RING = "com.sebastian.cuidado_diario.RING"
         private const val TAG = "AlarmService"
 
-        private val mutableRinging = MutableStateFlow(false)
-        val ringing: StateFlow<Boolean> = mutableRinging.asStateFlow()
+        private val mutableCurrent = MutableStateFlow<RingingAlarm?>(null)
+        val current: StateFlow<RingingAlarm?> = mutableCurrent.asStateFlow()
 
-        fun ringIntent(context: Context, scheduledAt: Long): Intent = Intent(context, AlarmService::class.java)
-            .setAction(ACTION_RING)
-            .putExtra(AlarmScheduler.EXTRA_SCHEDULED_AT, scheduledAt)
+        fun ringIntent(context: Context, alarm: RingingAlarm, scheduledAt: Long): Intent =
+            alarm.writeTo(Intent(context, AlarmService::class.java))
+                .setAction(ACTION_RING)
+                .putExtra(AlarmScheduler.EXTRA_SCHEDULED_AT, scheduledAt)
 
-        fun answerIntent(context: Context, action: String): Intent =
-            Intent(context, AlarmService::class.java).setAction(action)
+        fun answerIntent(context: Context, alarm: RingingAlarm, action: String): Intent =
+            alarm.writeTo(Intent(context, AlarmService::class.java)).setAction(action)
     }
 }

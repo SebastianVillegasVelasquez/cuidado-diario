@@ -57,7 +57,7 @@ fun AlarmTestScreen(modifier: Modifier = Modifier) {
 
     fun schedule(delay: Duration) {
         val at = System.currentTimeMillis() + delay.inWholeMilliseconds
-        message = if (AlarmScheduler(context).schedule(at)) {
+        message = if (AlarmScheduler(context).scheduleTest(Instant.ofEpochMilli(at))) {
             resources.getString(R.string.test_scheduled, formatTime(at))
         } else {
             resources.getString(R.string.test_not_scheduled)
