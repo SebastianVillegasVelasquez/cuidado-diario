@@ -23,7 +23,7 @@ Prioridad: **MVP** o **Fase 2**.
 
 | ID | Requisito | Prioridad |
 | --- | --- | --- |
-| RF-06 | A la hora de la toma se abre una pantalla completa si el celular está bloqueado o con la pantalla apagada. Si se está usando, aparece un aviso emergente con las mismas dos respuestas. | MVP |
+| RF-06 | A la hora de la toma se abre una pantalla completa si el celular está bloqueado o con la pantalla apagada. Si se está usando otra app, aparece un aviso emergente con las mismas dos respuestas. Si Cuidado Diario está abierta, también se abre la pantalla completa: el aviso taparía el nombre de la pastilla. | MVP |
 | RF-07 | La pantalla muestra la hora, el nombre de la pastilla y dos botones: «Ya la tomé» y «Posponer». | MVP |
 | RF-08 | El sonido empieza suave y sube hasta el máximo de la alarma. | MVP |
 | RF-09 | Una voz en español dice la hora y el nombre de la pastilla, y lo repite mientras suena. | MVP |
