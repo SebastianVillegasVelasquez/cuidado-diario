@@ -5,11 +5,13 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
+import com.sebastian.cuidado_diario.domain.CareRules
 import com.sebastian.cuidado_diario.domain.Dose
 import com.sebastian.cuidado_diario.domain.DoseStatus
 import com.sebastian.cuidado_diario.domain.at
 import com.sebastian.cuidado_diario.domain.dosesOfDay
 import com.sebastian.cuidado_diario.domain.local
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalTime
 import java.time.ZonedDateTime
@@ -26,7 +28,8 @@ class CareRepositoryTest {
             .build()
     private var now = at("09:00")
     private var nextAlarm: Instant? = null
-    private val repository = CareRepository(database, { now }, { nextAlarm = it })
+    private var snoozeDelay = CareRules.DEFAULT_SNOOZE
+    private val repository = CareRepository(database, { now }, { snoozeDelay }, { nextAlarm = it })
 
     @After
     fun tearDown() = database.close()
@@ -71,6 +74,17 @@ class CareRepositoryTest {
 
         assertThat(listOf(first, second).map { it.medicationName }).containsExactly("Calcio", "Vitamina D").inOrder()
         assertThat(repository.takeRinging(second.id)).isNull()
+    }
+
+    @Test
+    fun snoozeDelay_comesFromTheSettings() = runBlocking {
+        snoozeDelay = Duration.ofMinutes(15)
+        repository.addMedication("Vitamina D", LocalTime.of(14, 0))
+        val ringing = fire(at("14:00"))!!
+
+        repository.snoozeRinging(ringing.id)
+
+        assertThat(nextAlarm).isEqualTo(at("14:15").toInstant())
     }
 
     @Test

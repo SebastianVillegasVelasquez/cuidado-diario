@@ -14,6 +14,7 @@ import com.sebastian.cuidado_diario.domain.Medication
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.LocalTime
+import kotlinx.coroutines.flow.Flow
 
 @Database(entities = [Medication::class, Dose::class], version = 1)
 @TypeConverters(TimeConverters::class)
@@ -30,6 +31,12 @@ abstract class CareDatabase : RoomDatabase() {
 
 @Dao
 interface CareDao {
+    @Query("SELECT * FROM medication")
+    fun observeMedications(): Flow<List<Medication>>
+
+    @Query("SELECT * FROM dose WHERE scheduled_at >= :from")
+    fun observeDosesSince(from: LocalDateTime): Flow<List<Dose>>
+
     @Query("SELECT * FROM medication")
     suspend fun medications(): List<Medication>
 

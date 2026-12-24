@@ -30,9 +30,10 @@ fun planAlarms(
     doses: List<Dose>,
     now: ZonedDateTime,
     firedFor: Instant? = null,
+    snoozeDelay: Duration = CareRules.DEFAULT_SNOOZE,
 ): AlarmPlan {
     val active = medications.filter { it.active }.map { it.withValidStart(doses, now) }
-    val known = doses.map { it.repaired(now) } + active.flatMap { it.unrecordedDoses(doses, now) }
+    val known = doses.map { it.repaired(now, snoozeDelay) } + active.flatMap { it.unrecordedDoses(doses, now) }
 
     val reference = minOf(now.toInstant(), firedFor ?: now.toInstant())
     val missedBefore = reference.minus(CareRules.LATE_ALARM_GRACE)
@@ -73,17 +74,23 @@ private fun Dose.ringOrQueue(ringing: Dose?, due: List<Dose>, now: ZonedDateTime
 private fun Dose.isSameDoseAs(other: Dose) = medicationId == other.medicationId && scheduledAt == other.scheduledAt
 
 /** Fixes what a clock set back or a killed process leaves behind. */
-private fun Dose.repaired(now: ZonedDateTime): Dose {
+private fun Dose.repaired(now: ZonedDateTime, snoozeDelay: Duration): Dose {
     val instant = now.toInstant()
     return when (status) {
         DoseStatus.UNCONFIRMED -> if (scheduledAt.atZone(now.zone).isAfter(now)) pending() else this
 
-        DoseStatus.SNOOZED -> copy(ringAt = ringAt?.coerceAtMost(instant.plus(CareRules.SNOOZE_DELAY)))
+        DoseStatus.SNOOZED -> copy(ringAt = ringAt?.coerceAtMost(instant.plus(CareRules.SNOOZE_OPTIONS.max())))
 
         DoseStatus.RINGING -> {
             val start = (ringAt ?: instant).coerceAtMost(instant)
             val end = start.plus(CareRules.UNANSWERED_TIMEOUT)
-            if (end.plus(WATCHDOG_DELAY) <= instant) noAnswer(end.atZone(now.zone)) else copy(ringAt = start)
+            if (end.plus(WATCHDOG_DELAY) <=
+                instant
+            ) {
+                noAnswer(end.atZone(now.zone), snoozeDelay)
+            } else {
+                copy(ringAt = start)
+            }
         }
 
         DoseStatus.PENDING, DoseStatus.TAKEN -> this
