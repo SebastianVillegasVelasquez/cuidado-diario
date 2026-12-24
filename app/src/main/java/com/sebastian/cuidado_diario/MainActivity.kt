@@ -1,16 +1,12 @@
 package com.sebastian.cuidado_diario
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.sebastian.cuidado_diario.alarm.AlarmActivity
+import com.sebastian.cuidado_diario.alarm.AlarmService
 import com.sebastian.cuidado_diario.ui.theme.CuidadodiarioTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,29 +15,14 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CuidadodiarioTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding),
-                    )
-                }
+                AlarmTestScreen()
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier,
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun GreetingPreview() {
-    CuidadodiarioTheme {
-        Greeting("Android")
+    override fun onResume() {
+        super.onResume()
+        // A way back to the alarm if its notification was swiped away.
+        if (AlarmService.ringing.value) startActivity(Intent(this, AlarmActivity::class.java))
     }
 }
