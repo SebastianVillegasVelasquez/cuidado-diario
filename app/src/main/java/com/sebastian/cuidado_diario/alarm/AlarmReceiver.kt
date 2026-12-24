@@ -11,10 +11,13 @@ import kotlinx.coroutines.launch
 /** Receives the system alarm and starts whatever must ring. */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val scheduledAt = intent.getLongExtra(AlarmScheduler.EXTRA_SCHEDULED_AT, System.currentTimeMillis())
+        val isTest = intent.getBooleanExtra(AlarmScheduler.EXTRA_IS_TEST, false)
+        // A test must never take the place of a dose that is ringing.
+        if (isTest && AlarmService.current.value != null) return
         // The system only keeps the CPU awake until the broadcast finishes.
         AlarmWakeLock.acquire(context)
-        val scheduledAt = intent.getLongExtra(AlarmScheduler.EXTRA_SCHEDULED_AT, System.currentTimeMillis())
-        if (intent.getBooleanExtra(AlarmScheduler.EXTRA_IS_TEST, false)) {
+        if (isTest) {
             val test = RingingAlarm(doseId = null, context.getString(R.string.alarm_test_medication), canSnooze = true)
             context.startForegroundService(AlarmService.ringIntent(context, test, scheduledAt))
             return

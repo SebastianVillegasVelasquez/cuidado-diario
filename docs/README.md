@@ -6,6 +6,7 @@
 | [Requisitos funcionales](requisitos-funcionales.md) | Qué hace la app |
 | [Requisitos no funcionales](requisitos-no-funcionales.md) | Con qué calidad lo hace, y qué exige Android para lograrlo |
 | [Diseño](diseno.md) | Pantallas, textos, colores, tamaños y accesibilidad |
+| [Verificación](verificacion.md) | Qué requisitos están comprobados, cómo, y qué falta probar en los celulares |
 
 ## Decisiones pendientes
 

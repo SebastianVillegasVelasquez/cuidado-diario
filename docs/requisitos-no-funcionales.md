@@ -7,7 +7,7 @@ Los números son metas del proyecto y se miden en los celulares reales, no en el
 | RNF-01 | **Puntualidad.** La alarma se ve y suena como máximo 2 segundos después de la hora programada. | Con el celular en reposo toda la noche y sin cargar |
 | RNF-02 | **Voz.** Empieza como máximo 5 segundos después del sonido y nunca lo retrasa. | Medición en ambos celulares |
 | RNF-03 | **Pantalla de bloqueo.** La alarma se muestra y se responde sin desbloquear. | Prueba manual con PIN activo |
-| RNF-04 | **Volumen.** Usa el canal de alarma, no el de multimedia. Sube del 30 % al 100 % en 30 segundos. Suena con el celular en silencio. | Prueba en silencio y con el volumen de alarma en cero |
+| RNF-04 | **Volumen.** Usa el canal de alarma, no el de multimedia. Sube del 30 % al 100 % en 30 segundos. Mientras suena, la app pone el volumen de alarma al máximo, y al terminar lo deja como estaba. Suena con el celular en silencio. | Prueba en silencio y con el volumen de alarma en cero |
 | RNF-05 | **Reinicio.** Las alarmas se recuperan al reiniciar, incluso antes del primer desbloqueo. | Reiniciar, no desbloquear y esperar la hora |
 | RNF-06 | **Cambios de hora.** Las alarmas se recalculan si cambia la hora o la zona horaria. | Cambio manual en ajustes |
 | RNF-07 | **Sin conexión.** Todo funciona en modo avión. La app no pide permiso de internet. | Revisión del manifiesto |
