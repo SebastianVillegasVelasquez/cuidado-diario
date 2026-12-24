@@ -1,0 +1,27 @@
+# Overrides on top of the detekt default configuration.
+naming:
+  PackageNaming:
+    # The application package is com.sebastian.cuidado_diario.
+    packagePattern: '[a-z]+(\.[a-z][A-Za-z0-9_]*)*'
+  FunctionNaming:
+    ignoreAnnotated:
+      - Composable
+
+complexity:
+  LongParameterList:
+    ignoreDefaultParameters: true
+    ignoreAnnotated:
+      - Composable
+  LongMethod:
+    ignoreAnnotated:
+      - Composable
+
+style:
+  MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreAnnotated:
+      - Composable
+      - Preview
+  UnusedPrivateFunction:
+    ignoreAnnotated:
+      - Preview
