@@ -8,12 +8,13 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import com.sebastian.cuidado_diario.R
+import com.sebastian.cuidado_diario.domain.CareRules
 
 object AlarmNotification {
     const val ID = 1
     private const val CHANNEL_ID = "alarm"
 
-    fun build(context: Context): Notification {
+    fun build(context: Context, alarm: RingingAlarm): Notification {
         createChannel(context)
         val openAlarm = PendingIntent.getActivity(
             context,
@@ -21,30 +22,34 @@ object AlarmNotification {
             Intent(context, AlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_IMMUTABLE,
         )
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_alarm)
             .setContentTitle(context.getString(R.string.alarm_heading))
-            .setContentText(context.getString(R.string.alarm_test_medication))
+            .setContentText(alarm.medicationName)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
+            // Over the alarm screen, a heads-up would hide the name of the medication.
+            .setOnlyAlertOnce(AlarmActivity.isVisible)
             .setContentIntent(openAlarm)
             .setFullScreenIntent(openAlarm, true)
-            .addAction(0, context.getString(R.string.alarm_taken), answer(context, AlarmService.ACTION_TAKEN))
-            .addAction(0, snoozeLabel(context), answer(context, AlarmService.ACTION_SNOOZE))
-            .build()
+            .addAction(0, context.getString(R.string.alarm_taken), answer(context, alarm, AlarmService.ACTION_TAKEN))
+        if (alarm.canSnooze) {
+            builder.addAction(0, snoozeLabel(context), answer(context, alarm, AlarmService.ACTION_SNOOZE))
+        }
+        return builder.build()
     }
 
     fun snoozeLabel(context: Context): String =
-        context.getString(R.string.alarm_snooze, AlarmRules.SNOOZE_DELAY.inWholeMinutes)
+        context.getString(R.string.alarm_snooze, CareRules.SNOOZE_DELAY.toMinutes())
 
-    private fun answer(context: Context, action: String) = PendingIntent.getService(
+    private fun answer(context: Context, alarm: RingingAlarm, action: String) = PendingIntent.getService(
         context,
         0,
-        AlarmService.answerIntent(context, action),
-        PendingIntent.FLAG_IMMUTABLE,
+        AlarmService.answerIntent(context, alarm, action),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
     /** Silent: the service plays the sound, so it can control the volume and use the alarm stream. */

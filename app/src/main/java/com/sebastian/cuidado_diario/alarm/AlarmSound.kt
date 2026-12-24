@@ -71,7 +71,7 @@ class AlarmSound(private val context: Context) {
 
     private fun rampVolume() {
         applyVolume()
-        if (elapsed() < AlarmRules.VOLUME_RAMP) handler.postDelayed(::rampVolume, RAMP_STEP_MILLIS)
+        if (elapsed() < VOLUME_RAMP) handler.postDelayed(::rampVolume, RAMP_STEP_MILLIS)
     }
 
     private fun applyVolume() {

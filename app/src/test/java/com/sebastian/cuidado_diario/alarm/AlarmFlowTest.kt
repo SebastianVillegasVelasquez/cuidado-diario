@@ -13,6 +13,7 @@ import io.mockk.just
 import io.mockk.mockkConstructor
 import io.mockk.unmockkAll
 import java.time.Duration
+import java.time.Instant
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +33,7 @@ class AlarmFlowTest {
     fun schedule_setsAnAlarmClockAtTheGivenTime() {
         ShadowAlarmManager.setCanScheduleExactAlarms(true)
 
-        assertThat(AlarmScheduler(context).schedule(TRIGGER_AT)).isTrue()
+        assertThat(AlarmScheduler(context).scheduleTest(Instant.ofEpochMilli(TRIGGER_AT))).isTrue()
 
         assertThat(alarmManager.nextAlarmClock.triggerTime).isEqualTo(TRIGGER_AT)
     }
@@ -41,14 +42,20 @@ class AlarmFlowTest {
     fun schedule_withoutPermission_reportsFailure() {
         ShadowAlarmManager.setCanScheduleExactAlarms(false)
 
-        assertThat(AlarmScheduler(context).schedule(TRIGGER_AT)).isFalse()
+        assertThat(AlarmScheduler(context).scheduleTest(Instant.ofEpochMilli(TRIGGER_AT))).isFalse()
 
         assertThat(alarmManager.nextAlarmClock).isNull()
     }
 
     @Test
     fun receiver_startsTheAlarmService() {
-        AlarmReceiver().onReceive(context, Intent().putExtra(AlarmScheduler.EXTRA_SCHEDULED_AT, TRIGGER_AT))
+        AlarmReceiver().onReceive(
+            context,
+            Intent().putExtra(
+                AlarmScheduler.EXTRA_SCHEDULED_AT,
+                TRIGGER_AT,
+            ).putExtra(AlarmScheduler.EXTRA_IS_TEST, true),
+        )
 
         val started = shadowOf(context).nextStartedService
         assertThat(started.component?.className).isEqualTo(AlarmService::class.java.name)
@@ -81,29 +88,36 @@ class AlarmFlowTest {
         // Robolectric spins forever on a looping MediaPlayer.
         mockkConstructor(AlarmSound::class)
         every { anyConstructed<AlarmSound>().start() } just Runs
-        val service = Robolectric.buildService(AlarmService::class.java, AlarmService.ringIntent(context, TRIGGER_AT))
+        val service = Robolectric.buildService(
+            AlarmService::class.java,
+            AlarmService.ringIntent(context, TEST_ALARM, TRIGGER_AT),
+        )
             .create()
             .startCommand(0, 1)
 
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(179))
-        assertThat(AlarmService.ringing.value).isTrue()
+        assertThat(AlarmService.current.value).isEqualTo(TEST_ALARM)
         assertThat(shadowOf(service.get()).isStoppedBySelf).isFalse()
 
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
         assertThat(shadowOf(service.get()).isStoppedBySelf).isTrue()
 
         service.destroy()
-        assertThat(AlarmService.ringing.value).isFalse()
+        assertThat(AlarmService.current.value).isNull()
     }
 
     private fun answer(action: String) {
-        Robolectric.buildService(AlarmService::class.java, AlarmService.answerIntent(context, action))
-            .create()
-            .startCommand(0, 1)
-            .destroy()
+        mockkConstructor(AlarmSound::class)
+        every { anyConstructed<AlarmSound>().start() } just Runs
+        val service = Robolectric.buildService(AlarmService::class.java).create().get()
+        service.onStartCommand(AlarmService.ringIntent(context, TEST_ALARM, TRIGGER_AT), 0, 1)
+        service.onStartCommand(AlarmService.answerIntent(context, TEST_ALARM, action), 0, 2)
+        assertThat(shadowOf(service).isStoppedBySelf).isTrue()
+        service.onDestroy()
     }
 
     private companion object {
+        val TEST_ALARM = RingingAlarm(doseId = null, medicationName = "Vitamina D", canSnooze = true)
         const val TRIGGER_AT = 4_000_000_000_000L
         const val TEN_MINUTES_MILLIS = 600_000L
     }

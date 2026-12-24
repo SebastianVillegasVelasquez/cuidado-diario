@@ -4,7 +4,6 @@
     <string name="alarm_channel_name">Alarmas de pastillas</string>
     <string name="alarm_heading">Es hora de la pastilla</string>
     <string name="alarm_test_medication">Vitamina D</string>
-    <string name="alarm_voice_phrase">Es hora de la pastilla: %1$s.</string>
     <string name="alarm_taken">Ya la tomé</string>
     <!-- Always 10 or 15 minutes, so the singular never appears. -->
     <string name="alarm_snooze" tools:ignore="PluralsCandidate">Posponer %1$d minutos</string>

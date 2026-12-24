@@ -37,26 +37,39 @@ class AlarmActivity : ComponentActivity() {
         showOverLockScreen()
         enableEdgeToEdge()
         setContent {
-            val ringing by AlarmService.ringing.collectAsState()
-            LaunchedEffect(ringing) { if (!ringing) finish() }
+            val current by AlarmService.current.collectAsState()
+            LaunchedEffect(current) { if (current == null) finish() }
             // Back must not silence or hide the alarm.
             BackHandler {}
             CuidadodiarioTheme {
-                AlarmScreen(
-                    onTake = { answer(AlarmService.ACTION_TAKEN) },
-                    onSnooze = { answer(AlarmService.ACTION_SNOOZE) },
-                )
+                current?.let { alarm ->
+                    AlarmScreen(
+                        alarm = alarm,
+                        onTake = { answer(alarm, AlarmService.ACTION_TAKEN) },
+                        onSnooze = { answer(alarm, AlarmService.ACTION_SNOOZE) },
+                    )
+                }
             }
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (AlarmService.ringing.value) AlarmTestLog(this).recordScreen()
+    override fun onStart() {
+        super.onStart()
+        isVisible = true
     }
 
-    private fun answer(action: String) {
-        startService(AlarmService.answerIntent(this, action))
+    override fun onStop() {
+        isVisible = false
+        super.onStop()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (AlarmService.current.value != null) AlarmTestLog(this).recordScreen()
+    }
+
+    private fun answer(alarm: RingingAlarm, action: String) {
+        startService(AlarmService.answerIntent(this, alarm, action))
     }
 
     private fun showOverLockScreen() {
@@ -71,10 +84,15 @@ class AlarmActivity : ComponentActivity() {
             )
         }
     }
+
+    companion object {
+        var isVisible = false
+            private set
+    }
 }
 
 @Composable
-fun AlarmScreen(onTake: () -> Unit, onSnooze: () -> Unit, modifier: Modifier = Modifier) {
+fun AlarmScreen(alarm: RingingAlarm, onTake: () -> Unit, onSnooze: () -> Unit, modifier: Modifier = Modifier) {
     Scaffold(modifier = modifier) { innerPadding ->
         Column(
             modifier = Modifier
@@ -85,7 +103,7 @@ fun AlarmScreen(onTake: () -> Unit, onSnooze: () -> Unit, modifier: Modifier = M
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             Text(stringResource(R.string.alarm_heading), fontSize = 34.sp, lineHeight = 40.sp)
-            Text(stringResource(R.string.alarm_test_medication), fontSize = 44.sp, lineHeight = 52.sp)
+            Text(alarm.medicationName, fontSize = 44.sp, lineHeight = 52.sp)
             Button(
                 onClick = onTake,
                 modifier = Modifier
@@ -94,13 +112,15 @@ fun AlarmScreen(onTake: () -> Unit, onSnooze: () -> Unit, modifier: Modifier = M
             ) {
                 Text(stringResource(R.string.alarm_taken), fontSize = 30.sp, lineHeight = 36.sp)
             }
-            OutlinedButton(
-                onClick = onSnooze,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 96.dp),
-            ) {
-                Text(AlarmNotification.snoozeLabel(LocalContext.current), fontSize = 30.sp, lineHeight = 36.sp)
+            if (alarm.canSnooze) {
+                OutlinedButton(
+                    onClick = onSnooze,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 96.dp),
+                ) {
+                    Text(AlarmNotification.snoozeLabel(LocalContext.current), fontSize = 30.sp, lineHeight = 36.sp)
+                }
             }
         }
     }
