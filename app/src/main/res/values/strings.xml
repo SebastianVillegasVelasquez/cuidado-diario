@@ -1,3 +1,28 @@
-<resources>
-    <string name="app_name">cuidado-diario</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Cuidado Diario</string>
+
+    <string name="alarm_channel_name">Alarmas de pastillas</string>
+    <string name="alarm_heading">Es hora de la pastilla</string>
+    <string name="alarm_test_medication">Vitamina D</string>
+    <string name="alarm_voice_phrase">Es hora de la pastilla: %1$s.</string>
+    <string name="alarm_taken">Ya la tomé</string>
+    <!-- Always 10 or 15 minutes, so the singular never appears. -->
+    <string name="alarm_snooze" tools:ignore="PluralsCandidate">Posponer %1$d minutos</string>
+
+    <string name="test_title">Prueba de la alarma</string>
+    <string name="test_in_one_minute">Probar alarma en 1 minuto</string>
+    <string name="test_overnight">Probar alarma en 8 horas</string>
+    <string name="test_scheduled">Alarma programada: %1$s</string>
+    <string name="test_not_scheduled">No se pudo programar: falta el permiso de alarmas.</string>
+    <string name="test_last_result">Última prueba</string>
+    <string name="test_result_scheduled">Programada: %1$s</string>
+    <string name="test_result_sound">Sonido: %1$s</string>
+    <string name="test_result_screen">Pantalla: %1$s</string>
+    <string name="test_result_voice">Voz: %1$s</string>
+    <string name="test_result_delay">%1$.1f s después</string>
+    <string name="test_result_missing">no ocurrió</string>
+
+    <string name="permission_notifications">Falta permitir las notificaciones. Toque para activarlas.</string>
+    <string name="permission_exact_alarm">Falta permitir las alarmas. Toque para activarlas.</string>
+    <string name="permission_full_screen">Falta permitir la pantalla completa. Toque para activarla.</string>
 </resources>
