@@ -48,7 +48,7 @@ sobre `medication_id` y `scheduled_at` impide duplicar una toma.
 
 | Riesgo | Qué pasa | Mitigación |
 | --- | --- | --- |
-| La alarma suena mientras se usa el celular | Android muestra una notificación emergente en lugar de la pantalla completa | Probar primero el permiso de mostrar sobre otras apps (`SYSTEM_ALERT_WINDOW`) |
+| La alarma suena mientras se usa el celular | Android muestra una notificación emergente en lugar de la pantalla completa | Se acepta el aviso emergente, con los dos botones. `SYSTEM_ALERT_WINDOW` se descarta por ahora: se activa a mano, es un permiso sensible y puede tapar una llamada. Se reconsidera si alguno de los dos no ve o no entiende el aviso |
 | Celular Xiaomi | Puede cerrar la app o bloquear la pantalla de alarma | Activar inicio automático, batería sin restricciones, mostrar en pantalla de bloqueo y ventanas emergentes en segundo plano. RF-21 lo avisa hasta donde Android permite consultarlo |
 | Celular apagado | No suena nada | Al encender, la toma pasada aparece «Sin confirmar» |
 | Toque accidental en «Ya la tomé» | Queda registrada una toma que no ocurrió | Botones separados, un segundo sin respuesta táctil al abrir y opción de deshacer (RF-18) |

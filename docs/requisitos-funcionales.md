@@ -23,7 +23,7 @@ Prioridad: **MVP** o **Fase 2**.
 
 | ID | Requisito | Prioridad |
 | --- | --- | --- |
-| RF-06 | A la hora de la toma se abre una pantalla completa, también con el celular bloqueado. | MVP |
+| RF-06 | A la hora de la toma se abre una pantalla completa si el celular está bloqueado o con la pantalla apagada. Si se está usando, aparece un aviso emergente con las mismas dos respuestas. | MVP |
 | RF-07 | La pantalla muestra la hora, el nombre de la pastilla y dos botones: «Ya la tomé» y «Posponer». | MVP |
 | RF-08 | El sonido empieza suave y sube hasta el máximo de la alarma. | MVP |
 | RF-09 | Una voz en español dice la hora y el nombre de la pastilla, y lo repite mientras suena. | MVP |
@@ -46,7 +46,8 @@ Con la una se usa el singular: «Es la una de la tarde».
 
 - Con el celular bloqueado y la pantalla apagada, la pantalla se enciende y muestra la alarma sin
   desbloquear.
-- Si se está usando otra app, la alarma también ocupa la pantalla completa.
+- Si se está usando otra app, la alarma suena y aparece un aviso emergente con «Ya la tomé» y «Posponer».
+  Al tocarlo se abre la pantalla completa.
 - Si no hay voz en español instalada, el sonido funciona igual.
 - Al posponer a las 2:03 p. m., vuelve a sonar a las 2:13 p. m.
 - El botón Atrás no apaga la alarma.
