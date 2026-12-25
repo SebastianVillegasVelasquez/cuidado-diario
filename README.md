@@ -1,16 +1,35 @@
-# Cuidado Diario
+<p align="center">
+  <img src="docs/images/icon.svg" width="160" alt="Cuidado Diario icon: a white and orange capsule on dark green">
+</p>
 
-An Android alarm that tells older adults when it is time for a pill, and answers the question that comes
-later: **have I taken it already?**
+<h1 align="center">Cuidado Diario</h1>
 
-**Status: MVP built, not yet proven on real phones.** Do not rely on it for real pills until the
-[phone checks](#status) are done.
+<p align="center">
+  <b>The pill alarm for two older adults, and the answer to "have I taken it already?"</b>
+</p>
 
-| Alarm | Today | My pills | Add a pill |
-| --- | --- | --- | --- |
-| ![Full-screen alarm at 2:00 p. m. for Vitamina D, with a large green button and an orange snooze button](docs/images/alarm.png) | ![Doses of the day: one taken at 8:02 a. m., one snoozed and one pending](docs/images/today.png) | ![List of pills with buttons to change and remove each one](docs/images/medications.png) | ![Form with the name of the pill and plus and minus buttons for the time](docs/images/add-medication.png) |
+<p align="center">
+  <a href="https://github.com/SebastianVillegasVelasquez/cuidado-diario/actions/workflows/ci.yml"><img src="https://github.com/SebastianVillegasVelasquez/cuidado-diario/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/Kotlin-075C33?logo=kotlin&logoColor=white" alt="Kotlin">
+  <img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-075C33" alt="Jetpack Compose with Material 3">
+  <img src="https://img.shields.io/badge/minSdk-26-075C33" alt="Minimum SDK 26">
+  <img src="https://img.shields.io/badge/status-MVP_complete-FFB02E" alt="Status: MVP complete">
+</p>
 
-Screenshots of the running app on an Android 17 emulator, with sample data.
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/images/alarm.png" width="200" alt="Full-screen alarm at 2:00 p. m. for Vitamina D, with a large green button and an orange snooze button"><br><b>Alarm</b></td>
+    <td align="center"><img src="docs/images/today.png" width="200" alt="Doses of the day: one taken at 8:02 a. m., one snoozed and one pending"><br><b>Today</b></td>
+    <td align="center"><img src="docs/images/medications.png" width="200" alt="List of pills with buttons to change and remove each one"><br><b>My pills</b></td>
+    <td align="center"><img src="docs/images/add-medication.png" width="200" alt="Form with the name of the pill and plus and minus buttons for the time"><br><b>Add a pill</b></td>
+  </tr>
+</table>
+
+<p align="center"><sub>The running app on an Android 17 emulator, with sample data.</sub></p>
+
+> [!IMPORTANT]
+> The MVP is complete, but not yet proven on real phones. Do not rely on it for real pills until the
+> [phone checks](#status) are done.
 
 ## Status
 
