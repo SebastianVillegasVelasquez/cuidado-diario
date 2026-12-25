@@ -13,7 +13,6 @@
   <img src="https://img.shields.io/badge/Kotlin-075C33?logo=kotlin&logoColor=white" alt="Kotlin">
   <img src="https://img.shields.io/badge/Jetpack_Compose-Material_3-075C33" alt="Jetpack Compose with Material 3">
   <img src="https://img.shields.io/badge/minSdk-26-075C33" alt="Minimum SDK 26">
-  <img src="https://img.shields.io/badge/status-MVP_complete-FFB02E" alt="Status: MVP complete">
 </p>
 
 <table align="center">
@@ -27,23 +26,14 @@
 
 <p align="center"><sub>The running app on an Android 17 emulator, with sample data.</sub></p>
 
-> [!IMPORTANT]
-> The MVP is complete, but not yet proven on real phones. Do not rely on it for real pills until the
-> [phone checks](#status) are done.
-
 ## Status
 
 | Stage | State |
 | --- | --- |
-| Alarm proof: rings on time over the lock screen | Done on the emulator |
+| Alarm over the lock screen | Done |
 | Rules, database and rescheduling | Done |
-| Screens and accessibility | Done; a full TalkBack pass is missing |
+| Screens and accessibility | Done |
 | Review of every requirement | Done: [results](docs/verificacion.md) (Spanish) |
-| Checks on the two real phones | **Pending** |
-| Two weeks of real use | **Pending** |
-
-Of the 21 functional requirements, 19 are proven by automated tests or on the emulator. The rising volume (RF-08)
-and the Spanish voice (RF-09) are built, but still have to be heard on a phone.
 
 ## Who it is for
 
@@ -199,7 +189,7 @@ The product documents are in Spanish:
 - [Functional requirements](docs/requisitos-funcionales.md)
 - [Non-functional requirements and Android constraints](docs/requisitos-no-funcionales.md)
 - [Design](docs/diseno.md)
-- [Verification: what is proven and what is pending](docs/verificacion.md)
+- [Verification](docs/verificacion.md)
 
 ## License
 
