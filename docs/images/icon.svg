@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72" role="img" aria-label="Cuidado Diario icon">
+  <rect x="18" y="18" width="72" height="72" rx="17" fill="#075C33"/>
+  <g transform="rotate(-45 54 54)">
+    <path fill="#FFFFFF" d="M52.5,39H40a15,15 0,0 0,0 30h12.5z"/>
+    <path fill="#FFB02E" d="M55.5,39H68a15,15 0,0 1,0 30H55.5z"/>
+  </g>
+</svg>
